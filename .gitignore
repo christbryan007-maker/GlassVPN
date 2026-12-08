@@ -1,0 +1,13 @@
+# Never commit personal subscription data, tokens, or runtime configs
+data/
+
+# Build artifacts & published binaries
+bin/
+obj/
+dist/
+*.user
+*.suo
+*.pdb
+
+# sing-box core binaries (download from official SagerNet/sing-box releases)
+bin_core/
