@@ -135,17 +135,16 @@
     pointer-events: none;
   }
 
-  .brand-orb {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #8fd3ff 0%, #4b7dff 100%);
-    box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.75), 0 0 14px rgba(90, 200, 250, 0.55);
-    transition: all 0.5s var(--ease-spring);
+  .brand-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 8px rgba(48, 232, 191, 0.32));
+    transition: filter 0.5s var(--ease-spring);
   }
-  .app-shell.is-connected .brand-orb {
-    background: linear-gradient(135deg, #7efce0 0%, #19c3b8 100%);
-    box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.85), 0 0 16px rgba(48, 232, 191, 0.7);
+  .app-shell.is-connected .brand-logo {
+    filter: drop-shadow(0 2px 12px rgba(48, 232, 191, 0.72));
   }
 
   .brand-title {
@@ -926,7 +925,7 @@
   <!-- Draggable Header -->
   <header class="topbar" id="topbar">
     <div class="brand">
-      <div class="brand-orb"></div>
+      <img class="brand-logo" src="__LOGO_DATA_URI__" alt="GlassVPN" />
       <span class="brand-title">GlassVPN</span>
       <span class="admin-pill" id="adminBadge">STANDARD</span>
     </div>

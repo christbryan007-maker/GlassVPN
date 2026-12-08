@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GlassVPN.Models;
 using GlassVPN.Services;
@@ -87,6 +88,7 @@ public partial class MainWindow : Window
         };
         _uiTimer.Start();
 
+        SetupWindowIcon();
         SetupTrayIcon();
 
         SourceInitialized += OnSourceInitialized;
@@ -141,6 +143,17 @@ public partial class MainWindow : Window
             using (var reader = new StreamReader(stream))
             {
                 html = reader.ReadToEnd();
+            }
+
+            using (var logoStream = typeof(MainWindow).Assembly.GetManifestResourceStream("GlassVPN.app.png"))
+            {
+                if (logoStream != null)
+                {
+                    using var ms = new MemoryStream();
+                    logoStream.CopyTo(ms);
+                    var dataUri = "data:image/png;base64," + Convert.ToBase64String(ms.ToArray());
+                    html = html.Replace("__LOGO_DATA_URI__", dataUri);
+                }
             }
             WebView.CoreWebView2.NavigateToString(html);
         }
@@ -548,26 +561,53 @@ public partial class MainWindow : Window
             _trayConnectItem.Text = on ? "Disconnect" : "Connect";
     }
 
+    private void SetupWindowIcon()
+    {
+        try
+        {
+            using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("GlassVPN.app.ico");
+            if (stream != null)
+            {
+                Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            }
+        }
+        catch { }
+    }
+
     private static System.Drawing.Icon CreateOrbIcon(bool connected)
     {
-        using var bmp = new Bitmap(32, 32);
-        using var g = Graphics.FromImage(bmp);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(System.Drawing.Color.Transparent);
+        try
+        {
+            using var pngStream = typeof(MainWindow).Assembly.GetManifestResourceStream("GlassVPN.app.png");
+            if (pngStream != null)
+            {
+                using var src = new Bitmap(pngStream);
+                using var bmp = new Bitmap(32, 32);
+                using var g = Graphics.FromImage(bmp);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.Clear(System.Drawing.Color.Transparent);
+                g.DrawImage(src, 0, 0, 32, 32);
 
-        var c1 = connected ? System.Drawing.Color.FromArgb(255, 52, 232, 198) : System.Drawing.Color.FromArgb(255, 110, 175, 255);
-        var c2 = connected ? System.Drawing.Color.FromArgb(255, 14, 155, 175) : System.Drawing.Color.FromArgb(255, 62, 92, 190);
+                if (connected)
+                {
+                    using var bg = new SolidBrush(System.Drawing.Color.FromArgb(235, 10, 22, 26));
+                    g.FillEllipse(bg, 19, 19, 12, 12);
+                    using var dot = new SolidBrush(System.Drawing.Color.FromArgb(255, 48, 232, 191));
+                    g.FillEllipse(dot, 21, 21, 8, 8);
+                }
 
-        using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(2, 2, 28, 28), c1, c2, 45f);
-        g.FillEllipse(brush, 3, 3, 26, 26);
+                return System.Drawing.Icon.FromHandle(bmp.GetHicon());
+            }
+        }
+        catch { }
 
-        using var rim = new System.Drawing.Pen(System.Drawing.Color.FromArgb(190, 255, 255, 255), 1.6f);
-        g.DrawEllipse(rim, 3.5f, 3.5f, 25, 25);
-
-        using var highlight = new SolidBrush(System.Drawing.Color.FromArgb(110, 255, 255, 255));
-        g.FillEllipse(highlight, 8, 6, 12, 7);
-
-        return System.Drawing.Icon.FromHandle(bmp.GetHicon());
+        using var fallback = new Bitmap(32, 32);
+        using var fg = Graphics.FromImage(fallback);
+        fg.SmoothingMode = SmoothingMode.AntiAlias;
+        using var brush = new SolidBrush(connected ? System.Drawing.Color.MediumSpringGreen : System.Drawing.Color.CornflowerBlue);
+        fg.FillEllipse(brush, 4, 4, 24, 24);
+        return System.Drawing.Icon.FromHandle(fallback.GetHicon());
     }
 
     private void RestoreWindow()

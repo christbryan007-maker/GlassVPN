@@ -11,6 +11,7 @@
     <AssemblyName>GlassVPN</AssemblyName>
     <RootNamespace>GlassVPN</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +20,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\index.html" LogicalName="GlassVPN.index.html" />
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="GlassVPN.app.ico" />
+    <EmbeddedResource Include="Assets\app.png" LogicalName="GlassVPN.app.png" />
   </ItemGroup>
 
 </Project>

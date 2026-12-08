@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Assets/app.png" width="110" alt="GlassVPN Icon" />
+</p>
+
 # GlassVPN
 
 A lightweight Windows 11 desktop VPN client with an **Apple Liquid Glass** UI, powered by [sing-box](https://github.com/SagerNet/sing-box) and built with **.NET 7 WPF + Windows WebView2**.
